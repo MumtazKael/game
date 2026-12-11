@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELDORIA - Pixel World</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #101820;
+    color: white;
+    font-family: monospace;
+    overflow: hidden;
+}
+
+#game {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    image-rendering: pixelated;
+    background: #579b50;
+}
+
+#ui {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 10;
+}
+
+#title {
+    font-size: 22px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 2px 2px #000;
+}
+
+#subtitle {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #d6e9d0;
+}
+
+#controls {
+    position: fixed;
+    bottom: 25px;
+    left: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 55px);
+    gap: 5px;
+    z-index: 20;
+}
+
+.control {
+    width: 55px;
+    height: 55px;
+    background: #17232dcc;
+    border: 2px solid #ffffff55;
+    color: white;
+    font-size: 22px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    user-select: none;
+    touch-action: none;
+}
+
+.empty {
+    visibility: hidden;
+}
+
+#help {
+    position: fixed;
+    right: 15px;
+    bottom: 25px;
+    font-size: 10px;
+    color: white;
+    background: #17232dcc;
+    padding: 12px;
+    border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+    <div id="title">ELDORIA</div>
+    <div id="subtitle">A WORLD WAITING TO BE EXPLORED</div>
+</div>
+
+<canvas id="game"></canvas>
+
+<div id="controls">
+    <div class="empty control"></div>
+    <div class="control" data-key="ArrowUp">▲</div>
+    <div class="empty control"></div>
+
+    <div class="control" data-key="ArrowLeft">◀</div>
+    <div class="control" data-key="ArrowDown">▼</div>
+    <div class="control" data-key="ArrowRight">▶</div>
+</div>
+
+<div id="help">
+    WASD / ARROW KEYS<br>
+    EXPLORE THE WORLD
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const TILE = 32;
+const WORLD_SIZE = 100;
+
+let camera = { x: 0, y: 0 };
+
+let player = {
+    x: 50 * TILE,
+    y: 50 * TILE,
+    speed: 3,
+    width: 22,
+    height: 26,
+    color: "#e6b77a"
+};
+
+let keys = {};
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+window.addEventListener("keydown", e => {
+    keys[e.key.toLowerCase()] = true;
+});
+
+window.addEventListener("keyup", e => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+document.querySelectorAll(".control").forEach(button => {
+    const key = button.dataset.key;
+    if (!key) return;
+
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        keys[key.toLowerCase()] = true;
+    });
+
+    button.addEventListener("pointerup", () => {
+        keys[key.toLowerCase()] = false;
+    });
+
+    button.addEventListener("pointerleave", () => {
+        keys[key.toLowerCase()] = false;
+    });
+
+    button.addEventListener("pointercancel", () => {
+        keys[key.toLowerCase()] = false;
+    });
+});
+
+function getTile(x, y) {
+    const value = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+    return value - Math.floor(value);
+}
+
+function drawGround() {
+    const startX = Math.floor(camera.x / TILE);
+    const startY = Math.floor(camera.y / TILE);
+
+    const endX = startX + Math.ceil(canvas.width / TILE) + 1;
+    const endY = startY + Math.ceil(canvas.height / TILE) + 1;
+
+    for (let y = startY; y < endY; y++) {
+        for (let x = startX; x < endX; x++) {
+            const noise = getTile(x, y);
+
+            ctx.fillStyle = noise > 0.5 ? "#579b50" : "#52934b";
+
+            ctx.fillRect(
+                x * TILE - camera.x,
+                y * TILE - camera.y,
+                TILE,
+                TILE
+            );
+
+            if (noise > 0.88) {
+                ctx.fillStyle = "#80b85c";
+                ctx.fillRect(
+                    x * TILE - camera.x + 8,
+                    y * TILE - camera.y + 9,
+                    4,
+                    4
+                );
+            }
+        }
+    }
+}
+</script>
+
+</body>
+</html>

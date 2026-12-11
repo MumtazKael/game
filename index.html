@@ -208,6 +208,273 @@ function drawGround() {
         }
     }
 }
+
+/* =====================================
+   ELDORIA - PART 2
+   CHARACTER & MOVEMENT SYSTEM
+   CHARACTER: YAFIE
+===================================== */
+
+// CHARACTER CONFIGURATION
+
+player.name = "Yafie";
+player.direction = "down";
+player.moving = false;
+player.frame = 0;
+player.animationTimer = 0;
+
+// MOVEMENT CONFIGURATION
+
+const movement = {
+    up: false,
+    down: false,
+    left: false,
+    right: false
+};
+
+// PIXEL CHARACTER DRAWING
+
+function drawYafie() {
+
+    const screenX = Math.floor(
+        player.x - camera.x
+    );
+
+    const screenY = Math.floor(
+        player.y - camera.y
+    );
+
+    const x = screenX;
+    const y = screenY;
+
+    const step = player.moving
+        ? Math.floor(player.frame) % 2
+        : 0;
+
+    // SHADOW
+
+    ctx.fillStyle = "#263b2c";
+    ctx.fillRect(x - 3, y + 23, 28, 7);
+
+    // LEGS
+
+    ctx.fillStyle = "#25364b";
+
+    if (step === 0) {
+        ctx.fillRect(x + 3, y + 17, 6, 9);
+        ctx.fillRect(x + 14, y + 17, 6, 9);
+    } else {
+        ctx.fillRect(x + 1, y + 17, 7, 9);
+        ctx.fillRect(x + 16, y + 17, 7, 9);
+    }
+
+    // SHOES
+
+    ctx.fillStyle = "#352b27";
+    ctx.fillRect(x + 1, y + 23, 8, 4);
+    ctx.fillRect(x + 14, y + 23, 8, 4);
+
+    // BODY CLOTHES
+
+    ctx.fillStyle = "#315c83";
+    ctx.fillRect(x + 2, y + 8, 19, 12);
+
+    // JACKET DETAILS
+
+    ctx.fillStyle = "#6d9bb5";
+    ctx.fillRect(x + 9, y + 9, 3, 10);
+
+    ctx.fillStyle = "#d8b46d";
+    ctx.fillRect(x + 5, y + 12, 3, 3);
+
+    // ARMS
+
+    ctx.fillStyle = "#e7b68d";
+    ctx.fillRect(x - 1, y + 10, 4, 9);
+    ctx.fillRect(x + 20, y + 10, 4, 9);
+
+    // NECK
+
+    ctx.fillStyle = "#e7b68d";
+    ctx.fillRect(x + 8, y + 5, 7, 5);
+
+    // HAIR BACK
+
+    ctx.fillStyle = "#17191e";
+    ctx.fillRect(x + 3, y - 1, 16, 12);
+
+    // FACE
+
+    ctx.fillStyle = "#f0c49b";
+    ctx.fillRect(x + 5, y + 1, 12, 10);
+
+    // HAIR FRONT
+
+    ctx.fillStyle = "#111318";
+    ctx.fillRect(x + 3, y - 2, 16, 5);
+    ctx.fillRect(x + 2, y + 1, 4, 5);
+    ctx.fillRect(x + 14, y, 5, 4);
+
+    // EYES
+
+    ctx.fillStyle = "#29252b";
+
+    if (player.direction === "down") {
+        ctx.fillRect(x + 7, y + 5, 2, 2);
+        ctx.fillRect(x + 14, y + 5, 2, 2);
+    }
+
+    // HAIR HIGHLIGHT
+
+    ctx.fillStyle = "#42434b";
+    ctx.fillRect(x + 7, y - 1, 5, 2);
+
+}
+
+// MOVEMENT SYSTEM
+
+function updateMovement() {
+
+    let dx = 0;
+    let dy = 0;
+
+    if (
+        keys["w"] ||
+        keys["arrowup"]
+    ) {
+        dy -= 1;
+        player.direction = "up";
+    }
+
+    if (
+        keys["s"] ||
+        keys["arrowdown"]
+    ) {
+        dy += 1;
+        player.direction = "down";
+    }
+
+    if (
+        keys["a"] ||
+        keys["arrowleft"]
+    ) {
+        dx -= 1;
+        player.direction = "left";
+    }
+
+    if (
+        keys["d"] ||
+        keys["arrowright"]
+    ) {
+        dx += 1;
+        player.direction = "right";
+    }
+
+    player.moving = dx !== 0 || dy !== 0;
+
+    // NORMALIZE DIAGONAL MOVEMENT
+
+    if (dx !== 0 && dy !== 0) {
+        dx *= 0.7071;
+        dy *= 0.7071;
+    }
+
+    // APPLY MOVEMENT
+
+    player.x += dx * player.speed;
+    player.y += dy * player.speed;
+
+    // WORLD BOUNDARIES
+
+    const worldLimit = WORLD_SIZE * TILE;
+
+    player.x = Math.max(
+        0,
+        Math.min(worldLimit - player.width, player.x)
+    );
+
+    player.y = Math.max(
+        0,
+        Math.min(worldLimit - player.height, player.y)
+    );
+
+    // WALK ANIMATION
+
+    if (player.moving) {
+        player.animationTimer++;
+
+        if (player.animationTimer > 8) {
+            player.frame++;
+            player.animationTimer = 0;
+        }
+    } else {
+        player.frame = 0;
+        player.animationTimer = 0;
+    }
+}
+
+// CAMERA SYSTEM
+
+function updateCamera() {
+
+    camera.x = player.x - canvas.width / 2;
+    camera.y = player.y - canvas.height / 2;
+
+    const maxX = WORLD_SIZE * TILE - canvas.width;
+    const maxY = WORLD_SIZE * TILE - canvas.height;
+
+    camera.x = Math.max(0, Math.min(maxX, camera.x));
+    camera.y = Math.max(0, Math.min(maxY, camera.y));
+
+}
+
+// PLAYER INFORMATION
+
+function drawPlayerInfo() {
+
+    ctx.fillStyle = "#111821dd";
+    ctx.fillRect(15, 75, 155, 35);
+
+    ctx.fillStyle = "#75d5d0";
+    ctx.font = "12px monospace";
+
+    ctx.fillText(
+        "ADVENTURER: YAFIE",
+        25,
+        97
+    );
+
+}
+
+// MAIN GAME LOOP
+
+function gameLoop() {
+
+    updateMovement();
+
+    updateCamera();
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    drawGround();
+
+    drawYafie();
+
+    drawPlayerInfo();
+
+    requestAnimationFrame(gameLoop);
+
+}
+
+// START GAME
+
+gameLoop();
+
 </script>
 
 </body>
